@@ -14,6 +14,8 @@ import com.dtteam.dynamictrees.block.branch.TrunkShellBlock;
 import com.dtteam.dynamictrees.entity.FallingTreeEntity;
 import com.dtteam.dynamictrees.tree.TreeHelper;
 import com.simibubi.create.compat.dynamictrees.DynamicTree;
+import dev.createdtfix.Config;
+import dev.createdtfix.MushroomStems;
 import dev.createdtfix.ToolDir;
 
 import net.minecraft.core.BlockPos;
@@ -70,13 +72,16 @@ public abstract class DynamicTreeMixin {
 
 		// Send all drops to Create (contraption storage, or the ground for a stationary machine)
 		data.leavesDrops.forEach(stackPos -> drop.accept(stackPos.pos.offset(startCutPos), stackPos.stack));
-		data.species.getBranchesDrops(world, data.woodVolume)
+		// No tool (like Create's saw), except a Silk Touch axe for mushroom stems if that switch is on
+		data.species.getBranchesDrops(world, data.woodVolume, MushroomStems.toolFor(world, start))
 			.forEach(stack -> drop.accept(startCutPos, stack));
 
 		// Falling tree animation only: drops were already given to Create above,
 		// so the entity gets an empty payload and no leaf drops (no duplicates).
+		// The blocks are already gone, so skipping it (switch off) only skips the animation.
 		data.leavesDrops.clear();
-		FallingTreeEntity.dropTree(world, data, new ArrayList<>(), FallingTreeEntity.DestroyType.HARVEST);
+		if (Config.on(Config.FALLING_TREE_ANIMATION))
+			FallingTreeEntity.dropTree(world, data, new ArrayList<>(), FallingTreeEntity.DestroyType.HARVEST);
 	}
 
 	@Unique

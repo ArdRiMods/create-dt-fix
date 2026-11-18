@@ -18,6 +18,7 @@ In Create 6.0.10 the Dynamic Trees support is switched off in the code. A Mechan
 | Mechanical Saw on a contraption | Tree vanishes, no drops | Whole tree is cut, drops go into contraption storage, tree falls |
 | Stationary Mechanical Saw | Tree vanishes, no drops | Whole tree is cut, drops land in front of the saw |
 | Mechanical Drill (moving or stationary) | Tree vanishes, no drops | Same as the saw |
+| Mechanical Roller | Tree vanishes, no drops | Same as the saw |
 | Deployer with an axe | Drops scatter where the tree lands | Drops go into the deployer, then to storage |
 | Surface root in front of a saw | Contraption stops | Saw cuts the root |
 | Axe on a surface root | Bare-hand speed | Log speed |
@@ -26,7 +27,7 @@ In Create 6.0.10 the Dynamic Trees support is switched off in the code. A Mechan
 
 ## ✨ What it does
 - **Mechanical Saw** cuts a whole Dynamic Tree. Drops go into contraption storage (moving saw) or on the ground (stationary saw).
-- **Mechanical Drill**, the plough, and add-on breakers that use Create's breaker code do the same.
+- **Mechanical Drill**, the **roller**, the plough, and add-on breakers that use Create's breaker code do the same. This includes add-on drills that replace Create's break code with their own.
 - The tree **falls away from the machine**, like a tree a player cuts. The fall is an animation only: no duplicate drops.
 - **Deployer with an axe**: drops go to the deployer, then to contraption storage or out of the deployer. Fortune and Silk Touch work.
 - **Surface roots**: saws cut them, so a root no longer stops a contraption. Axes (player or deployer) cut roots at log speed.
@@ -53,7 +54,7 @@ In Create 6.0.10 the Dynamic Trees support is switched off in the code. A Mechan
 - **Do not use it together with** the old "Dynamic Trees Create Compat" add-on. That add-on does not work on Create 6.
 
 ## ⚙️ Config
-`config/create_dt_fix-common.toml`. Every switch is on by default. Changes apply when you save the file, with no restart.
+`config/create_dt_fix-common.toml`. Every switch is on by default, except `silkTouchMushroomStems`. Changes apply when you save the file, with no restart.
 
 | Switch | What it does |
 |---|---|
@@ -63,6 +64,8 @@ In Create 6.0.10 the Dynamic Trees support is switched off in the code. A Mechan
 | `sawCutsRoots` | Saws cut surface roots |
 | `axeRootSpeed` | Axes cut surface roots at log speed |
 | `breakCracks` | Break cracks always show on branches |
+| `fallingTreeAnimation` | Machine-cut trees play the falling animation (off: the tree is gone at once, lighter for big tree farms) |
+| `silkTouchMushroomStems` | Off by default. Machines drop Dynamic Trees Plus mushroom stems, as with a Silk Touch axe |
 
 The saw fix and the guard that stops Create's vanilla tree cutter from deleting Dynamic Trees have no switch. Turning them off would only bring the bug back. The saw fix turns itself off if Create ships its own fix.
 
@@ -86,7 +89,10 @@ Create has a pending fix for the saw (Create issue #9657, PR #9898). Any Create 
 That is Dynamic Trees' own design. Set `axeDamageMode` to `VANILLA` in `dynamictrees-server.toml` for 1 damage per tree.
 
 **Is anything not covered?**
-The Create roller. It uses its own break code.
+All of Create's own breakers are covered (saw, drill, roller, plough, deployer). Add-on breakers are covered if they are built on Create's breaker code, even when they use their own break code. Tell me on GitHub if one is not.
+
+**Why don't saws drop mushroom stems?**
+Mushroom stems only drop with Silk Touch, in vanilla and in Dynamic Trees Plus, and Create's machines cut with no tool. Turn on `silkTouchMushroomStems` if you want them. A deployer holding a Silk Touch axe always drops them.
 
 ## 🤖 How this mod was made
 This mod is **vibe coded**, and it carries Modrinth's *Contains AI-generated content* disclosure. I am the pack maker who found the bug, tested every build in my own pack and decided what the mod should do. The code itself was written by an AI (Claude, by Anthropic) in a chat session, from reading the Create and Dynamic Trees source code. Parts of this page were also drafted with that AI. I am not a Java programmer, so I cannot take credit for the code.

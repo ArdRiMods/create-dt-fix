@@ -36,6 +36,16 @@ public final class Config {
 		.comment("Break cracks always show on branches while a machine cuts them.")
 		.define("breakCracks", true);
 
+	public static final ModConfigSpec.BooleanValue FALLING_TREE_ANIMATION = B
+		.comment("A tree cut by a machine plays the falling-tree animation (no drops, animation only).",
+			"Off: the tree is gone at once. Saves an entity and a packet per tree, for big tree farms.")
+		.define("fallingTreeAnimation", true);
+
+	public static final ModConfigSpec.BooleanValue SILK_TOUCH_MUSHROOM_STEMS = B
+		.comment("Machines cut Dynamic Trees Plus mushroom stems as if with a Silk Touch axe, so the stems drop.",
+			"Off: no stems drop, the same as plain Create on vanilla huge mushrooms. Caps are not changed.")
+		.define("silkTouchMushroomStems", false);
+
 	public static final ModConfigSpec SPEC = B.build();
 
 	private Config() {}

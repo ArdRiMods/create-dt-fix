@@ -12,7 +12,8 @@
     "TreeCutterMixin",
     "SawMovementBehaviourMixin",
     "BranchBlockMixin",
-    "BlockBehaviourMixin"
+    "BlockBehaviourMixin",
+    "RollerMovementBehaviourMixin"
   ],
   "injectors": {
     "defaultRequire": 1
