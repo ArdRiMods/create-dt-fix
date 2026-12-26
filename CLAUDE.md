@@ -23,7 +23,10 @@ How the pieces fit:
 - **`MixinPlugin`** (set as `plugin` in the mixins JSON) is the Create-update safety. Before each mixin is applied, it reads the original Create and Dynamic Trees class files (`getClassNode(name, false)`, no transformers) and checks every method, field and call that mixin needs. If one is missing, only that mixin is skipped, with a warning in the log. It also skips `DynamicTreeMixin` when Create's `isDynamicBranch` is no longer just `return false` (Create fixed it upstream). A new mixin, or a changed target, needs its entry in `MixinPlugin.FIXES`.
 - **`Config`** is `config/create_dt_fix-common.toml` (COMMON, so pack makers ship it in `config/`). There is one switch per fix, all on by default, and each mixin reads its switch when it runs (`Config.on(...)`, which counts as "on" before the file loads). The saw fix and the `TreeCutterMixin` guard have no switch on purpose: turning them off only brings back trees vanishing with no drops. (A `sawFix` switch existed during 1.1.0 development and was removed: with it off, a moving saw stalled at a branch, because `SawMovementBehaviour.shouldDestroyStartBlock` skips `destroyBlock` for Dynamic Trees branches, and a stationary saw fell through to the breaker path and still cut the tree.)
 - **`DynamicTreeMixin`** `@Overwrite`s Create's `compat.dynamictrees.DynamicTree`. Create ships it with the logic commented out; this restores it, based on Create PR #9898. This is the core saw/drill compat: it cuts the whole tree and gathers drops so Create routes them into contraption storage or onto the ground.
-- **Breaker entry points** (`SawBlockEntityMixin`, `SawMovementBehaviourMixin`, `BlockBreakingKineticBlockEntityMixin`, `BlockBreakingMovementBehaviourMixin`) send Dynamic Trees branches and roots down the compat path for stationary and moving breakers. The `Mth.clamp` redirects in the `tick` methods keep break cracks showing on branches.
+- **Breaker entry points** (`SawBlockEntityMixin`, `SawMovementBehaviourMixin`, `BlockBreakingKineticBlockEntityMixin`, `BlockBreakingMovementBehaviourMixin`, `RollerMovementBehaviourMixin`) send Dynamic Trees branches and roots down the compat path for stationary and moving breakers. The `Mth.clamp` redirects in the `tick` methods keep break cracks showing on branches.
+  - The breaker mixins `@WrapOperation` the one call in Create's base classes (`tickBreaker` → `destroyBlock`, `tick` → `onBlockBroken`), so add-ons that override those methods with their own break code are covered too (Create: More Drill Heads does this, and Create's own roller did). The HEAD injections stay for other callers. The stationary saw is excluded from the `tick` wrap so it keeps its own path; the moving saw never reaches `destroyBlock` for branches (`SawMovementBehaviour.shouldDestroyStartBlock`).
+  - The roller also breaks the blocks beside its path from its own `onBlockBroken`, outside `tickBreaker`, hence `RollerMovementBehaviourMixin`.
+- **`MushroomStems`** gives `DynamicTreeMixin` a Silk Touch axe for Dynamic Trees Plus mushroom stem drops when `silkTouchMushroomStems` is on (DT+ is optional, so its class is looked up by name).
 - **`ToolDir`** is a server-thread `ThreadLocal` handoff. A breaker mixin records which side of the tree faces the machine just before the cut, and the Dynamic Trees cut reads it once (`take`) so the falling-tree animation falls away from the machine. Always set it right before the cut; `take` clears it.
 - **`BranchBlockMixin`** (`futureBreak`) sends deployer-with-axe drops to the deployer.
 - **`BlockBehaviourMixin`** (`getDestroyProgress`) makes axes break surface roots at log speed.
@@ -33,7 +36,7 @@ The mixin targets were checked against the real Create 6.0.10 and Dynamic Trees 
 
 ## Create version range
 
-`neoforge.mods.toml` allows Create `[6.0.10,6.1)`. Within 6.0.x, `MixinPlugin` turns off only the fixes whose Create code changed, so a Create patch can't crash the game at launch. Create 6.1 or newer still stops the game, so the mod gets checked first (or retired, if Create merged the fix upstream). Don't widen the range without checking the new Create source and running `verify-mixin-targets`. The Create roller is not covered (it uses its own break code).
+`neoforge.mods.toml` allows Create `[6.0.10,6.1)`. Within 6.0.x, `MixinPlugin` turns off only the fixes whose Create code changed, so a Create patch can't crash the game at launch. Create 6.1 or newer still stops the game, so the mod gets checked first (or retired, if Create merged the fix upstream). Don't widen the range without checking the new Create source and running `verify-mixin-targets`.
 
 ## Background and roadmap
 
@@ -45,17 +48,25 @@ From the original design chat (owner's notes, not in the repo):
 
 1.1.0 (2026-11-19): Create-update safety (`MixinPlugin`), the config file (`Config`), the Create range widened to `[6.0.10,6.1)`, and the "For modpack makers", "Config" and "Tested with" page sections. Tested in game by the owner.
 
-Planned for 1.2.0 (split out of 1.1.0 so the replant tests don't hold up the safety fix):
-- Optional `sawSilkTouchMushrooms` switch (default off): saws drop Dynamic Trees Plus mushroom stems. Today the saw passes no tool to `Species.getBranchesDrops`, and the DT+ mushroom branch loot table needs Silk Touch, so stems drop nothing (same as plain Create on vanilla huge mushrooms). A deployer with a Silk Touch axe already drops them. Owner asked for this on 2026-11-19, for after 1.1.0.
-- Auto-replant. After a machine cuts a tree at its lowest branch, take one seed of that tree from the drops (never a free seed) and plant it (`TreeHelper.findRootNode`, `Species.getSeedStack`, `Species.plantSapling`). The config default is off.
-- In-game control per machine: shift + right-click a breaker (saw, drill) to switch between "replant" and "clear forest", with an action-bar message to confirm the change (vanilla message, so it works server-side only).
-- Before writing it, the owner tests: a moving saw contraption over a Dynamic Trees sapling (old Create #2946; the new sapling may be cut right away), and whether rooty soil turns back to dirt straight after the cut.
+1.2.0 (branch `v1.2.0`, not released): roller and add-on breaker coverage, `fallingTreeAnimation` switch, `silkTouchMushroomStems` switch. All tested on a headless dev server on 2026-11-19 (stationary drill, piston-driven moving drill, roller, stationary saw, mushroom stems on and off, animation on and off, and a control run with `breakerFix` off where the roller deleted the tree with no wood). Still needs the owner's in-game test. More Drill Heads coverage is from reading its bytecode only; it was not run.
+
+Still planned for 1.2.0 or later:
+- Auto-replant. After a machine cuts a tree at its lowest branch, take one seed of that tree from the drops (never a free seed) and plant it (`TreeHelper.findRootNode`, `Species.getSeedStack`, `Species.plantSapling`). The config default is off. Dev-server finding: the rooty soil is already gone (back to dirt) within seconds of the cut, so replant must plant on the dirt, not wait for rooty soil.
+- In-game control per machine: shift + right-click with an empty hand (Create's wrench uses shift + right-click) to switch between "replant" and "clear forest", with an action-bar message. A moving contraption can't be clicked, so the mode is set before assembly. Storing it is a small piece of saved data, so the page should then say "no blocks or items", not "no saved data".
+
+Research notes (2026-11-19, from issue trackers and bytecode):
+- Sable / Create Aeronautics "Recursive update" crashes and tick freezes through `ChunkTreeHelper.getStateSafe` (Dynamic Trees #1173; Sable #1113, #843, #1162): every log was Sable 1.2.2. Sable 2.x passes a fake single-block getter (`PhysicsColliderBlockGetter`) to shape code, so it is fixed upstream. A guard in `ChunkTreeHelper.canAccessStateSafely` for Sable's `LevelAccelerator` (use `getChunkNow`) would only help packs stuck on old Aeronautics: low priority.
+- Slice & Dice #246 (lost Dynamic Trees sapling/seed recipes) is 1.20-only. On 1.21.1, Dynamic Trees ships them as normal recipe data.
+- Create's saw already skips `minecraft:saplings`, and Dynamic Trees and all add-ons in the owner's pack put their saplings in that tag, so Create #2946 should not happen. The harvester also ignores Dynamic Trees saplings (not `BushBlock` or `SpecialPlantable`), but clears Dynamic Trees leaves like vanilla leaves.
+- The harvester treats any block with an `age` property at max as a crop. Dynamic Trees fruit uses vanilla `age` (0-3), so the harvester should already pick ripe fruit and reset it to age 0. No code expected.
+- Create's Tree Fertilizer accepts Dynamic Trees saplings (bonemealable and tagged) and grows them in a fake "dream world", then copies the blocks over. Result unknown.
 
 Not yet tested in game; each needs the owner's test before any code is written:
-- Mechanical Harvester on Dynamic Trees fruit (apples, add-on fruit and nut trees)
-- A saw contraption passing over a planted Dynamic Trees sapling (old Create #2946)
+- Mechanical Harvester on Dynamic Trees fruit (apples, add-on fruit and nut trees). Expected to work already.
+- A saw contraption passing over a planted Dynamic Trees sapling (old Create #2946). Expected to work already.
+- Create's Tree Fertilizer on a Dynamic Trees sapling.
 - A piston or gantry moving a branch or rooty soil
-- Create Aeronautics (Sable) contraptions cutting trees (Dynamic Trees #1173, #1216)
+- Create Aeronautics (Sable 2.x) contraptions cutting trees (Dynamic Trees #1216)
 - A stress test in a copy of ATM10 (about 500 mods)
 
 ## Skills

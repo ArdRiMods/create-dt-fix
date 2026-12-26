@@ -39,6 +39,9 @@ public final class MixinPlugin implements IMixinConfigPlugin {
 	private static final String BREAKER_BE = "com/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity";
 	private static final String BREAKER_MB = "com/simibubi/create/content/kinetics/base/BlockBreakingMovementBehaviour";
 	private static final String MOVEMENT = "com/simibubi/create/api/behaviour/movement/MovementBehaviour";
+	private static final String ROLLER = "com/simibubi/create/content/contraptions/actors/roller/RollerMovementBehaviour";
+	private static final String SPECIES = "com/dtteam/dynamictrees/tree/species/Species";
+	private static final String VOLUME = "Lcom/dtteam/dynamictrees/systems/nodemapper/NetVolumeNode$Volume;";
 	private static final String DEPLOYER_PLAYER = "com/simibubi/create/content/kinetics/deployer/DeployerFakePlayer";
 	private static final String BRANCH = "com/dtteam/dynamictrees/block/branch/BranchBlock";
 	private static final String MTH = "net/minecraft/util/Mth";
@@ -82,7 +85,8 @@ public final class MixinPlugin implements IMixinConfigPlugin {
 		FIXES.put("DynamicTreeMixin", new Fix("saw fix", List.of(
 			method(DYNAMIC_TREE, "isDynamicBranch", "(" + BLOCK + ")Z"),
 			method(DYNAMIC_TREE, "destroyBlocks", "(" + LEVEL + STACK + PLAYER + CONSUMER + ")V"),
-			field(DYNAMIC_TREE, "startCutPos", POS))));
+			field(DYNAMIC_TREE, "startCutPos", POS),
+			method(SPECIES, "getBranchesDrops", "(" + LEVEL + VOLUME + STACK + ")Ljava/util/List;"))));
 		FIXES.put("SawBlockEntityMixin", new Fix("stationary saw (fall direction, roots)", List.of(
 			method(SAW_BE, "onBlockBroken", "(" + STATE + ")V"),
 			method(SAW_BE, "isSawable", "(" + STATE + ")Z"))));
@@ -91,10 +95,16 @@ public final class MixinPlugin implements IMixinConfigPlugin {
 		FIXES.put("BlockBreakingKineticBlockEntityMixin", new Fix("stationary drill and breakers", concat(dtCut, List.of(
 			method(BREAKER_BE, "onBlockBroken", "(" + STATE + ")V"),
 			call(BREAKER_BE, "tick", "()V", MTH, "clamp", "(III)I"),
+			call(BREAKER_BE, "tick", "()V", BREAKER_BE, "onBlockBroken", "(" + STATE + ")V"),
+			cls(SAW_BE),
 			field(BREAKER_BE, "breakingPos", POS)))));
 		FIXES.put("BlockBreakingMovementBehaviourMixin", new Fix("moving drill and breakers", concat(dtCut, List.of(
 			method(BREAKER_MB, "destroyBlock", "(" + CONTEXT + POS + ")V"),
 			call(BREAKER_MB, "tickBreaker", "(" + CONTEXT + ")V", MTH, "clamp", "(III)I"),
+			call(BREAKER_MB, "tickBreaker", "(" + CONTEXT + ")V", BREAKER_MB, "destroyBlock", "(" + CONTEXT + POS + ")V"),
+			method(MOVEMENT, "collectOrDropItem", "(" + CONTEXT + STACK + ")V")))));
+		FIXES.put("RollerMovementBehaviourMixin", new Fix("roller", concat(dtCut, List.of(
+			method(ROLLER, "destroyBlock", "(" + CONTEXT + POS + ")V"),
 			method(MOVEMENT, "collectOrDropItem", "(" + CONTEXT + STACK + ")V")))));
 		FIXES.put("BranchBlockMixin", new Fix("deployer drops", List.of(
 			method(BRANCH, "futureBreak", "(" + STATE + LEVEL + POS + LIVING + ")V"),

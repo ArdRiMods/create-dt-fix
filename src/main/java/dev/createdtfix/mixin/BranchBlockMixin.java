@@ -61,7 +61,8 @@ public abstract class BranchBlockMixin {
 		data.leavesDrops.forEach(sp -> player.getInventory().placeItemBackInInventory(sp.stack));
 
 		data.leavesDrops.clear();
-		FallingTreeEntity.dropTree(level, data, new ArrayList<>(), FallingTreeEntity.DestroyType.HARVEST);
+		if (Config.on(Config.FALLING_TREE_ANIMATION))
+			FallingTreeEntity.dropTree(level, data, new ArrayList<>(), FallingTreeEntity.DestroyType.HARVEST);
 		self.damageAxe(player, held, self.getRadius(state), volume, true);
 		ci.cancel();
 	}
