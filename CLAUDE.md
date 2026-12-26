@@ -68,6 +68,6 @@ Project skills in `.claude/skills/`:
 ## Releases and metadata
 
 - Bump the version only in `gradle.properties` (`mod_version`). `src/main/resources/META-INF/neoforge.mods.toml` has `version = "${mod_version}"`, which `processResources` (Gradle `expand`) and `build.sh` (sed) fill in. Because Gradle `expand` is Groovy templating, a literal `$` in that file must be escaped as `\$`.
-- Releases update `CHANGELOG.md`. `README.md` (GitHub) and `MODRINTH.md` (the Modrinth page, with absolute image URLs) hold mostly the same content and should be kept in sync.
+- Releases update `CHANGELOG.md`. `README.md` (GitHub), `MODRINTH.md` (the Modrinth page, with absolute image URLs) and `CURSEFORGE.md` (the CurseForge page: like `MODRINTH.md`, but without Modrinth links and Modrinth's AI label) hold mostly the same content and should be kept in sync.
 - User-facing text uses short, plain sentences, and the "vibe coded" credit to Claude stays in the README, MODRINTH page and mods.toml `credits`.
 - `docs/` and `src/main/resources/icon.png` are hand-made by the owner (no AI); don't regenerate them.
