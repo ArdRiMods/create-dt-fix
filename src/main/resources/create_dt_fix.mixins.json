@@ -13,7 +13,8 @@
     "SawMovementBehaviourMixin",
     "BranchBlockMixin",
     "BlockBehaviourMixin",
-    "RollerMovementBehaviourMixin"
+    "RollerMovementBehaviourMixin",
+    "ServerLevelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -5,6 +5,7 @@
 - Add-on breakers that replace Create's break code with their own now cut Dynamic Trees with drops too (found in Create: More Drill Heads).
 - Add-on rollers with their own break code (Create: Enchantable Machinery) also cut trees beside their path with drops.
 - Break cracks now show on thick trunks and mushroom stems too (they were drawn on an invisible block).
+- No more purple "missing texture" particles when a machine cuts a thick trunk.
 - New switch `fallingTreeAnimation` (on by default): turn it off to skip the falling-tree animation for machine cuts, lighter for big tree farms.
 - New switch `silkTouchMushroomStems` (off by default): machines drop Dynamic Trees Plus mushroom stems, as with a Silk Touch axe.
 

@@ -121,6 +121,7 @@ public final class MixinPlugin implements IMixinConfigPlugin {
 			cls(DEPLOYER_PLAYER))));
 		FIXES.put("TreeCutterMixin", new Fix("vanilla tree cutter guard", List.of(
 			method(TREE_CUTTER, "isLog", "(" + STATE + ")Z"))));
+		FIXES.put("ServerLevelMixin", new Fix("no purple particles", List.of(shellMuse)));
 		// BlockBehaviourMixin targets vanilla Minecraft, which does not change: no check.
 	}
 
