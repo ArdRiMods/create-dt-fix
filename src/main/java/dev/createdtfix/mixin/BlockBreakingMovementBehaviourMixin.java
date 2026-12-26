@@ -15,6 +15,7 @@ import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.kinetics.base.BlockBreakingMovementBehaviour;
 import com.simibubi.create.content.kinetics.saw.TreeCutter;
 import dev.createdtfix.Config;
+import dev.createdtfix.Cracks;
 import dev.createdtfix.ToolDir;
 
 import net.minecraft.core.BlockPos;
@@ -60,6 +61,13 @@ public abstract class BlockBreakingMovementBehaviourMixin {
 		MovementBehaviour self = (MovementBehaviour) (Object) this;
 		new DynamicTree(pos).destroyBlocks(world, null, (dropPos, stack) -> self.collectOrDropItem(context, stack));
 		return true;
+	}
+
+	/** Draws the cracks on the visible middle of a thick trunk, not on its invisible shell. */
+	@WrapOperation(method = "tickBreaker", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/world/level/Level;destroyBlockProgress(ILnet/minecraft/core/BlockPos;I)V"))
+	private void createdtfix$cracksOnTrunk(Level level, int breakerId, BlockPos pos, int stage, Operation<Void> original) {
+		original.call(level, breakerId, Cracks.visiblePos(level, pos, stage), stage);
 	}
 
 	/** Max 2 crack stages per step on Dynamic Trees branches, so the animation always shows. */
