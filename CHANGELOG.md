@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 (not released yet)
+## 1.2.0 (2026-12-27)
 - Mechanical Roller cuts Dynamic Trees with drops (it used to delete them with no drops).
 - Add-on breakers that replace Create's break code with their own now cut Dynamic Trees with drops too (found in Create: More Drill Heads).
 - Add-on rollers with their own break code (Create: Enchantable Machinery) also cut trees beside their path with drops.

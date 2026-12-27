@@ -50,9 +50,9 @@ From the original design chat (owner's notes, not in the repo):
 
 1.1.0 (2026-11-19): Create-update safety (`MixinPlugin`), the config file (`Config`), the Create range widened to `[6.0.10,6.1)`, and the "For modpack makers", "Config" and "Tested with" page sections. Tested in game by the owner.
 
-1.2.0 (branch `v1.2.0`, not released): roller and add-on breaker coverage, `fallingTreeAnimation` switch, `silkTouchMushroomStems` switch. All tested on a headless dev server on 2026-11-19 (stationary drill, piston-driven moving drill, roller, stationary saw, mushroom stems on and off, animation on and off, and a control run with `breakerFix` off where the roller deleted the tree with no wood). Still needs the owner's in-game test. More Drill Heads coverage is from reading its bytecode only; it was not run.
+1.2.0 (2026-12-27): roller and add-on breaker coverage, `fallingTreeAnimation` switch, `silkTouchMushroomStems` switch. All tested on a headless dev server on 2026-11-19 (stationary drill, piston-driven moving drill, roller, stationary saw, mushroom stems on and off, animation on and off, and a control run with `breakerFix` off where the roller deleted the tree with no wood). Tested in game by the owner on 2026-12-26 and 2026-12-27, with three fixes added after the first round: cracks on thick trunks (`Cracks`), no purple particles (`ServerLevelMixin`), and Enchantable Machinery's roller beside its path. More Drill Heads coverage is from reading its bytecode only; it was not run.
 
-Still planned for 1.2.0 or later:
+Planned for later:
 - Auto-replant. After a machine cuts a tree at its lowest branch, take one seed of that tree from the drops (never a free seed) and plant it (`TreeHelper.findRootNode`, `Species.getSeedStack`, `Species.plantSapling`). The config default is off. Dev-server finding: the rooty soil is already gone (back to dirt) within seconds of the cut, so replant must plant on the dirt, not wait for rooty soil.
 - In-game control per machine: shift + right-click with an empty hand (Create's wrench uses shift + right-click) to switch between "replant" and "clear forest", with an action-bar message. A moving contraption can't be clicked, so the mode is set before assembly. Storing it is a small piece of saved data, so the page should then say "no blocks or items", not "no saved data".
 
