@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (2026-12-27)
+- Mechanical Roller cuts Dynamic Trees with drops (it used to delete them with no drops).
+- Add-on breakers that replace Create's break code with their own now cut Dynamic Trees with drops too (found in Create: More Drill Heads).
+- Add-on rollers with their own break code (Create: Enchantable Machinery) also cut trees beside their path with drops.
+- Break cracks now show on thick trunks and mushroom stems too (they were drawn on an invisible block).
+- No more purple "missing texture" particles when a machine cuts a thick trunk.
+- New switch `fallingTreeAnimation` (on by default): turn it off to skip the falling-tree animation for machine cuts, lighter for big tree farms.
+- New switch `silkTouchMushroomStems` (off by default): machines drop Dynamic Trees Plus mushroom stems, as with a Silk Touch axe.
+
 ## 1.1.0 (2026-11-19)
 - New config file `config/create_dt_fix-common.toml`: one on/off switch per fix, all on by default.
 - Create-update safety: if a Create update changes code this mod needs, only that fix turns off (with a line in the log). The game no longer crashes at launch.

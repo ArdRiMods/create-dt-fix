@@ -12,7 +12,9 @@
     "TreeCutterMixin",
     "SawMovementBehaviourMixin",
     "BranchBlockMixin",
-    "BlockBehaviourMixin"
+    "BlockBehaviourMixin",
+    "RollerMovementBehaviourMixin",
+    "ServerLevelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -39,8 +39,13 @@ public final class MixinPlugin implements IMixinConfigPlugin {
 	private static final String BREAKER_BE = "com/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity";
 	private static final String BREAKER_MB = "com/simibubi/create/content/kinetics/base/BlockBreakingMovementBehaviour";
 	private static final String MOVEMENT = "com/simibubi/create/api/behaviour/movement/MovementBehaviour";
+	private static final String ROLLER = "com/simibubi/create/content/contraptions/actors/roller/RollerMovementBehaviour";
+	private static final String SPECIES = "com/dtteam/dynamictrees/tree/species/Species";
+	private static final String VOLUME = "Lcom/dtteam/dynamictrees/systems/nodemapper/NetVolumeNode$Volume;";
 	private static final String DEPLOYER_PLAYER = "com/simibubi/create/content/kinetics/deployer/DeployerFakePlayer";
 	private static final String BRANCH = "com/dtteam/dynamictrees/block/branch/BranchBlock";
+	private static final String SHELL = "com/dtteam/dynamictrees/block/branch/TrunkShellBlock";
+	private static final String LEVEL_CLASS = "net/minecraft/world/level/Level";
 	private static final String MTH = "net/minecraft/util/Mth";
 
 	// Descriptors
@@ -48,6 +53,7 @@ public final class MixinPlugin implements IMixinConfigPlugin {
 	private static final String BLOCK = "Lnet/minecraft/world/level/block/Block;";
 	private static final String POS = "Lnet/minecraft/core/BlockPos;";
 	private static final String LEVEL = "Lnet/minecraft/world/level/Level;";
+	private static final String GETTER = "Lnet/minecraft/world/level/BlockGetter;";
 	private static final String STACK = "Lnet/minecraft/world/item/ItemStack;";
 	private static final String CONTEXT = "Lcom/simibubi/create/content/contraptions/behaviour/MovementContext;";
 	private static final String LIVING = "Lnet/minecraft/world/entity/LivingEntity;";
@@ -79,10 +85,13 @@ public final class MixinPlugin implements IMixinConfigPlugin {
 			method(DYNAMIC_TREE, "<init>", "(" + POS + ")V"),
 			method(QUEUE, "destroyBlocks", "(" + LEVEL + LIVING + CONSUMER + ")V"));
 
+		Need shellMuse = method(SHELL, "getMuse", "(" + GETTER + STATE + POS + ")L" + SHELL + "$ShellMuse;");
+
 		FIXES.put("DynamicTreeMixin", new Fix("saw fix", List.of(
 			method(DYNAMIC_TREE, "isDynamicBranch", "(" + BLOCK + ")Z"),
 			method(DYNAMIC_TREE, "destroyBlocks", "(" + LEVEL + STACK + PLAYER + CONSUMER + ")V"),
-			field(DYNAMIC_TREE, "startCutPos", POS))));
+			field(DYNAMIC_TREE, "startCutPos", POS),
+			method(SPECIES, "getBranchesDrops", "(" + LEVEL + VOLUME + STACK + ")Ljava/util/List;"))));
 		FIXES.put("SawBlockEntityMixin", new Fix("stationary saw (fall direction, roots)", List.of(
 			method(SAW_BE, "onBlockBroken", "(" + STATE + ")V"),
 			method(SAW_BE, "isSawable", "(" + STATE + ")Z"))));
@@ -91,16 +100,28 @@ public final class MixinPlugin implements IMixinConfigPlugin {
 		FIXES.put("BlockBreakingKineticBlockEntityMixin", new Fix("stationary drill and breakers", concat(dtCut, List.of(
 			method(BREAKER_BE, "onBlockBroken", "(" + STATE + ")V"),
 			call(BREAKER_BE, "tick", "()V", MTH, "clamp", "(III)I"),
+			call(BREAKER_BE, "tick", "()V", BREAKER_BE, "onBlockBroken", "(" + STATE + ")V"),
+			call(BREAKER_BE, "tick", "()V", LEVEL_CLASS, "destroyBlockProgress", "(I" + POS + "I)V"),
+			shellMuse,
+			cls(SAW_BE),
 			field(BREAKER_BE, "breakingPos", POS)))));
 		FIXES.put("BlockBreakingMovementBehaviourMixin", new Fix("moving drill and breakers", concat(dtCut, List.of(
 			method(BREAKER_MB, "destroyBlock", "(" + CONTEXT + POS + ")V"),
 			call(BREAKER_MB, "tickBreaker", "(" + CONTEXT + ")V", MTH, "clamp", "(III)I"),
+			call(BREAKER_MB, "tickBreaker", "(" + CONTEXT + ")V", BREAKER_MB, "destroyBlock", "(" + CONTEXT + POS + ")V"),
+			call(BREAKER_MB, "tickBreaker", "(" + CONTEXT + ")V", LEVEL_CLASS, "destroyBlockProgress", "(I" + POS + "I)V"),
+			shellMuse,
+			method(MOVEMENT, "collectOrDropItem", "(" + CONTEXT + STACK + ")V")))));
+		FIXES.put("RollerMovementBehaviourMixin", new Fix("roller", concat(dtCut, List.of(
+			method(ROLLER, "destroyBlock", "(" + CONTEXT + POS + ")V"),
+			call(ROLLER, "onBlockBroken", "(" + CONTEXT + POS + STATE + ")V", ROLLER, "destroyBlock", "(" + CONTEXT + POS + ")V"),
 			method(MOVEMENT, "collectOrDropItem", "(" + CONTEXT + STACK + ")V")))));
 		FIXES.put("BranchBlockMixin", new Fix("deployer drops", List.of(
 			method(BRANCH, "futureBreak", "(" + STATE + LEVEL + POS + LIVING + ")V"),
 			cls(DEPLOYER_PLAYER))));
 		FIXES.put("TreeCutterMixin", new Fix("vanilla tree cutter guard", List.of(
 			method(TREE_CUTTER, "isLog", "(" + STATE + ")Z"))));
+		FIXES.put("ServerLevelMixin", new Fix("no purple particles", List.of(shellMuse)));
 		// BlockBehaviourMixin targets vanilla Minecraft, which does not change: no check.
 	}
 
